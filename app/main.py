@@ -4,7 +4,9 @@ from sqlalchemy import select
 from app.database import get_db
 from app.models import User
 from app.security import hash_password
-from app.schemas import UserRead, UserCreate
+from app.schemas import UserRead, UserCreate, Token
+from fastapi.security import OAuth2PasswordRequestForm
+from app.security import hash_password, verify_password, create_access_token
 
 
 app = FastAPI(title='Job Tracker API')
@@ -34,3 +36,16 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+
+@app.post("/login", response_model=Token)
+def login(
+    form: OAuth2PasswordRequestForm = Depends(), 
+    db: Session = Depends(get_db)
+):
+    user = db.scalar(select(User).where(User.email == form.username))
+    if not user or not verify_password(form.password, user.password_hash):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    token = create_access_token(user.id)
+
+    return {"access_token": token, "token_type": "bearer"}
