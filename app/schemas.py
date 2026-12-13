@@ -5,12 +5,15 @@ from datetime import datetime
 class UserCreate(BaseModel):
     email: EmailStr = Field(..., description='Enter an Email')
     password: str = Field(
-        ..., min_length=8,  max_length=12, description='Enter a password within 8 characters'
+        ...,
+        min_length=8,
+        max_length=12,
+        description='Enter a password within 8 characters',
     )
 
 
 class UserRead(BaseModel):
-    id: int = Field(..., max_digits=8)
+    id: int
     email: EmailStr
     created_at: datetime
 
