@@ -6,10 +6,20 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 load_dotenv()
 DATABASE_URL = os.getenv("DATABASE_URL")
 
+engine = create_engine(DATABASE_URL)
 SessionLOcal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
-engine = create_engine(DATABASE_URL)
-print(DATABASE_URL)
+
+class Base(DeclarativeBase):
+    pass
+
+
+def get_db():
+    db = SessionLOcal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 if __name__ == "__main__":
