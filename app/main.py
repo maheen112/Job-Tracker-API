@@ -2,11 +2,10 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
-from app.models import User
-from app.security import hash_password
-from app.schemas import UserRead, UserCreate, Token
+from app.models import User, Company
+from app.schemas import UserRead, UserCreate, Token, CompanyCreate, CompanyRead
 from fastapi.security import OAuth2PasswordRequestForm
-from app.security import verify_password, create_access_token
+from app.security import verify_password, create_access_token, hash_password
 from app.deps import get_current_user
 
 app = FastAPI(title='Job Tracker API')
@@ -40,7 +39,7 @@ def create_user(user: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/login", response_model=Token)
 def login(
-    form: OAuth2PasswordRequestForm = Depends(), 
+    form: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
     user = db.scalar(select(User).where(User.email == form.username))
@@ -57,3 +56,31 @@ def login(
 @app.get("/me", response_model=UserRead)
 def read_me(current_user: User = Depends(get_current_user)):
     return current_user
+
+
+@app.post("/companies", response_model=CompanyRead, status_code=201)
+def create_company(
+    company: CompanyCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    new_company = Company(
+        name=company.name,
+        website=company.website,
+        notes=company.notes,
+        user_id=current_user.id,
+    )
+    db.add(new_company)
+    db.commit()
+    db.refresh(new_company)
+    return new_company
+
+
+@app.get("/companies", response_model=list[CompanyRead])
+def list_companies(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return db.scalars(
+        select(Company).where(Company.user_id == current_user.id)
+    ).all()

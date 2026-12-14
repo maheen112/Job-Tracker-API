@@ -23,3 +23,18 @@ class UserRead(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+
+
+class CompanyCreate(BaseModel):
+    name: str
+    website: str | None = None
+    notes: str | None = None
+
+
+class CompanyRead(BaseModel):
+    id: int
+    name: str
+    website: str | None = None
+    notes: str | None = None
+
+    model_config = ConfigDict(from_attributes=True)
