@@ -6,8 +6,8 @@ from app.models import User
 from app.security import hash_password
 from app.schemas import UserRead, UserCreate, Token
 from fastapi.security import OAuth2PasswordRequestForm
-from app.security import hash_password, verify_password, create_access_token
-
+from app.security import verify_password, create_access_token
+from app.deps import get_current_user
 
 app = FastAPI(title='Job Tracker API')
 
@@ -45,7 +45,15 @@ def login(
 ):
     user = db.scalar(select(User).where(User.email == form.username))
     if not user or not verify_password(form.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid email or password")
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
     token = create_access_token(user.id)
 
     return {"access_token": token, "token_type": "bearer"}
+
+
+@app.get("/me", response_model=UserRead)
+def read_me(current_user: User = Depends(get_current_user)):
+    return current_user
