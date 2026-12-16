@@ -2,8 +2,16 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 from app.database import get_db
-from app.models import User, Company
-from app.schemas import UserRead, UserCreate, Token, CompanyCreate, CompanyRead
+from app.models import User, Company, Application
+from app.schemas import (
+    UserRead,
+    UserCreate,
+    Token,
+    CompanyCreate,
+    CompanyRead,
+    ApplicationCreate,
+    ApplicationRead,
+)
 from fastapi.security import OAuth2PasswordRequestForm
 from app.security import verify_password, create_access_token, hash_password
 from app.deps import get_current_user
@@ -83,4 +91,36 @@ def list_companies(
 ):
     return db.scalars(
         select(Company).where(Company.user_id == current_user.id)
+    ).all()
+
+
+@app.post("/applications", response_model=ApplicationRead, status_code=201)
+def create_application(
+    application: ApplicationCreate,
+    current_user:  User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    company = db.get(Company, application.company_id)
+
+    if company is None or company.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail="Company not found")
+
+    new_application = Application(
+        **application.model_dump(),
+        user_id=current_user.id
+    )
+
+    db.add(new_application)
+    db.commit()
+    db.refresh(new_application)
+    return new_application
+
+
+@app.get("/application", response_model=list[ApplicationRead])
+def list_application(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+): 
+    return db.scalars(
+        select(Application).where(Application.user_id == current_user.id)
     ).all()

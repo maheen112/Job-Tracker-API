@@ -1,3 +1,55 @@
 {
-    "python.terminal.useEnvFile": true
+    "python.terminal.useEnvFile": true,
+    "editor.semanticHighlighting.enabled": true,
+    "editor.tokenColorCustomizations": {
+        "semanticTokenColors": {
+            "class": "#4EC9B0",
+            "class.declaration": "#4EC9B0",
+            "function": "#DCDCAA",
+            "function.declaration": "#DCDCAA",
+            "method": "#DCDCAA",
+            "variable": "#569CD6",
+            "variable.readonly": "#B5CEA8",
+            "property": "#569CD6",
+            "parameter": "#C8D6E5",
+            "selfParameter": "#C586C0",
+            "decorator": "#DCDCAA",
+            "keyword": "#C586C0",
+            "string": "#FF8C00",
+            "number": "#B5CEA8",
+            "comment": "#6A9955"
+        },
+        "textMateRules": [
+            {
+                "scope": ["variable", "variable.other", "meta.definition.variable"],
+                "settings": {
+                    "foreground": "#59b4f9"
+                }
+            },
+            {
+                "scope": ["entity.name.class", "entity.name.type", "support.class"],
+                "settings": {
+                    "foreground": "#4EC9B0"
+                }
+            },
+            {
+                "scope": ["entity.name.function", "support.function"],
+                "settings": {
+                    "foreground": "#DCDCAA"
+                }
+            },
+            {
+                "scope": ["keyword", "storage.type", "storage.modifier"],
+                "settings": {
+                    "foreground": "#C586C0"
+                }
+            },
+            {
+                "scope": ["string", "string.quoted", "string.interpolated"],
+                "settings": {
+                    "foreground": "#ffae00f2"
+                }
+            }
+        ]
+    }
 }

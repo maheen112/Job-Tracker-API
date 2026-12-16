@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field, EmailStr
-from datetime import datetime
+from datetime import datetime, date
+from typing import Literal
 
 
 class UserCreate(BaseModel):
@@ -38,3 +39,31 @@ class CompanyRead(BaseModel):
     notes: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class ApplicationCreate(BaseModel):
+    company_id: int
+    role_title: str
+    status: Literal["saved", "applied", "interview", "offer", "rejected"] = "saved"
+    source: str | None = None
+    job_url: str | None = None
+    salary_range: str | None = None
+    notes: str | None = None
+    deadline: date | None = None
+    applied_at: datetime | None = None
+
+
+class ApplicationRead(BaseModel):
+    id: int
+    company_id: int
+    role_title: str
+    status: str
+    source: str | None = None
+    job_url: str | None = None
+    salary_range: str | None = None
+    notes: str | None = None
+    deadline: date | None = None
+    applied_at: datetime | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
