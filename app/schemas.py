@@ -67,3 +67,13 @@ class ApplicationRead(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class ApplicationUpdate(BaseModel):
+    role_title: str | None = None
+    status: Literal["saved", "applied", "interview", "offer", "rejected"] | None = None  
+    source: str | None = None
+    job_url: str | None = None
+    salary_range: str | None = None
+    notes: str | None = None
+    deadline: date | None = None
+    applied_at: datetime | None = None

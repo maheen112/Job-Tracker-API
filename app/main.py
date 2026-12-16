@@ -1,8 +1,8 @@
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from app.database import get_db
-from app.models import User, Company, Application
+from app.models import User, Company, Application, StatusHistory, Interview
 from app.schemas import (
     UserRead,
     UserCreate,
@@ -11,6 +11,7 @@ from app.schemas import (
     CompanyRead,
     ApplicationCreate,
     ApplicationRead,
+    ApplicationUpdate
 )
 from fastapi.security import OAuth2PasswordRequestForm
 from app.security import verify_password, create_access_token, hash_password
@@ -124,3 +125,69 @@ def list_application(
     return db.scalars(
         select(Application).where(Application.user_id == current_user.id)
     ).all()
+
+
+def get_owned_application(db, application_id, user_id) -> Application:
+    application = db.get(Application, application_id)
+
+    if application is None or application.user_id != user_id:
+        raise HTTPException(status_code=404, detail="Application not found")
+
+    return application
+
+
+@app.get("/applications/{application_id}", response_model=ApplicationRead)
+def get_application(
+    application_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_owned_application(db, application_id, current_user.id)
+
+
+@app.patch("/applications/{application_id}", response_model=ApplicationRead)
+def update_application(
+    application_id: int,
+    changes: ApplicationUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    application = get_owned_application(db, application_id, current_user.id)
+
+    data = changes.model_dump(exclude_unset=True)
+
+    if "status" in data and data["status"] != application.status:
+        db.add(
+            StatusHistory(
+                application_id=application.id,
+                old_status=application.status,
+                new_status=data["status"]
+            )
+        )
+
+    for field, value in data.items():
+        setattr(application, field, value)
+
+    db.commit()
+    db.refresh(application)
+    return application
+
+
+@app.delete("/applications/{application_id}", status_code=204)
+def delete_application(
+    application_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    application = get_owned_application(db, application_id, current_user.id)
+
+    db.execute(
+        delete(StatusHistory).where(
+            StatusHistory.application_id == application.id
+        )
+    )
+    db.execute(
+        delete(Interview).where(Interview.application_id == application.id)
+    )
+    db.delete(application)
+    db.commit()
