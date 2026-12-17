@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import select, delete
+from sqlalchemy import select, delete, func
 from app.database import get_db
 from app.models import User, Company, Application, StatusHistory, Interview
 from app.schemas import (
@@ -11,7 +11,8 @@ from app.schemas import (
     CompanyRead,
     ApplicationCreate,
     ApplicationRead,
-    ApplicationUpdate
+    ApplicationUpdate,
+    AnalyticsSummary
 )
 from fastapi.security import OAuth2PasswordRequestForm
 from app.security import verify_password, create_access_token, hash_password
@@ -203,3 +204,26 @@ def delete_application(
     )
     db.delete(application)
     db.commit()
+
+
+@app.get("/analytics/summary", response_model=AnalyticsSummary)
+def analytics_user(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    query = (
+        select(Application.status, func.count(Application.id))
+        .where(Application.user_id == current_user.id)
+        .group_by(Application.status)
+    )
+    rows = db.execute(query).all()
+
+    status_counts = {status: count for status, count in rows}
+    total_applications = sum(status_counts.values())
+
+    return {
+        "total_applications": total_applications,
+        "status_counts": status_counts,
+        "total": total_applications,
+        "by_status": status_counts,
+    }

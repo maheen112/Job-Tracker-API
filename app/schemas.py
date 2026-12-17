@@ -81,3 +81,10 @@ class ApplicationUpdate(BaseModel):
     notes: str | None = None
     deadline: date | None = None
     applied_at: datetime | None = None
+
+
+class AnalyticsSummary(BaseModel):
+    total: int
+    by_status: dict[str, int]
+
+    
