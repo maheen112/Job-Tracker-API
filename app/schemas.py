@@ -44,7 +44,9 @@ class CompanyRead(BaseModel):
 class ApplicationCreate(BaseModel):
     company_id: int
     role_title: str
-    status: Literal["saved", "applied", "interview", "offer", "rejected"] = "saved"
+    status: Literal[
+        "saved", "applied", "interview", "offer", "rejected"
+    ] = "saved"
     source: str | None = None
     job_url: str | None = None
     salary_range: str | None = None
@@ -70,7 +72,9 @@ class ApplicationRead(BaseModel):
 
 class ApplicationUpdate(BaseModel):
     role_title: str | None = None
-    status: Literal["saved", "applied", "interview", "offer", "rejected"] | None = None  
+    status: Literal[
+        "saved", "applied", "interview", "offer", "rejected"
+    ] | None = None
     source: str | None = None
     job_url: str | None = None
     salary_range: str | None = None

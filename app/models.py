@@ -12,7 +12,6 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
-
 class Company(Base):
     __tablename__ = 'company'
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -65,6 +64,7 @@ class StatusHistory(Base):
     changed_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now()
     )
+
 
 if __name__ == "__main__":
     Base.metadata.create_all(bind=engine)
