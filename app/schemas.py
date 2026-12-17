@@ -87,4 +87,7 @@ class AnalyticsSummary(BaseModel):
     total: int
     by_status: dict[str, int]
 
-    
+
+class WeeklyCount(BaseModel):
+    week: int
+    total: int

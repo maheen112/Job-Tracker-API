@@ -12,7 +12,8 @@ from app.schemas import (
     ApplicationCreate,
     ApplicationRead,
     ApplicationUpdate,
-    AnalyticsSummary
+    AnalyticsSummary,
+    WeeklyCount
 )
 from fastapi.security import OAuth2PasswordRequestForm
 from app.security import verify_password, create_access_token, hash_password
@@ -227,3 +228,26 @@ def analytics_user(
         "total": total_applications,
         "by_status": status_counts,
     }
+
+
+@app.get("/analytics/weekly", response_model=list[WeeklyCount])
+def week_analytics(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    week = func.yearweek(Application.applied_at, 1)
+
+    query = (
+        select(week, func.count())
+        .where(
+            Application.user_id == current_user.id,
+            Application.applied_at.is_not(None),
+        )
+        .group_by(week)
+        .order_by(week)
+    )
+    rows = db.execute(query).all()
+    return [
+        {"week": week_number, "total": count}
+        for week_number, count in rows
+    ]
