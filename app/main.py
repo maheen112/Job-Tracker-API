@@ -117,7 +117,7 @@ def create_application(
     return new_application
 
 
-@app.get("/application", response_model=list[ApplicationRead])
+@app.get("/applications", response_model=list[ApplicationRead])
 def list_application(
     status: str | None = None,
     company_id: int | None = None,
