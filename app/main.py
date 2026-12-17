@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import select, delete
 from app.database import get_db
@@ -119,12 +119,24 @@ def create_application(
 
 @app.get("/application", response_model=list[ApplicationRead])
 def list_application(
+    status: str | None = None,
+    company_id: int | None = None,
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0), 
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
-): 
-    return db.scalars(
-        select(Application).where(Application.user_id == current_user.id)
-    ).all()
+):
+    query = select(Application).where(Application.user_id == current_user.id)
+
+    if status:
+        query = query.where(Application.status == status)
+
+    if company_id:
+        query = query.where(Application.company_id == company_id)
+
+    query = query.order_by(Application.id.desc()).limit(limit).offset(offset)
+
+    return db.scalars(query).all()
 
 
 def get_owned_application(db, application_id, user_id) -> Application:
