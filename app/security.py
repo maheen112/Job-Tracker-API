@@ -2,14 +2,23 @@ import bcrypt
 from datetime import datetime, timedelta, timezone
 import os
 import jwt
-from dotenv import load_dotenv
+from pathlib import Path
+from dotenv import dotenv_values, load_dotenv
 
 
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
 if SECRET_KEY is None or len(SECRET_KEY.encode("utf-8")) < 32:
+    dotenv_key = dotenv_values(
+        Path(__file__).resolve().parent.parent / ".env"
+    ).get("SECRET_KEY")
+    if dotenv_key is not None and len(dotenv_key.encode("utf-8")) >= 32:
+        SECRET_KEY = dotenv_key
+
+if SECRET_KEY is None or len(SECRET_KEY.encode("utf-8")) < 32:
     raise RuntimeError(
-        "SECRET_KEY must be configured with at least 32 bytes for HS256."
+        "SECRET_KEY must be configured with at least 32 bytes for HS256 "
+        "in the process environment or project .env file."
     )
 
 ALGORITHM = "HS256"
