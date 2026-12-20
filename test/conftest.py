@@ -37,3 +37,16 @@ def client():
     yield TestClient(app)
     app.dependency_overrides.clear()
     Base.metadata.drop_all(bind=test_engine)
+
+
+@pytest.fixture
+def make_headers(client):
+    def _make(email="user@example.com", password="password123"):
+        client.post("/users", json={"email": email, "password": password})
+        response = client.post(
+            "/login", data={"username": email, "password": password}
+        )
+        token = response.json()["access_token"]
+        return {"Authorization": f"Bearer {token}"}
+
+    return _make
