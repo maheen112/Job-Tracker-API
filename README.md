@@ -4,9 +4,23 @@ A REST API for tracking job applications from **saved** through **offer**.
 It is built with FastAPI, SQLAlchemy, and MySQL, with JWT-protected endpoints
 and per-user data isolation.
 
-## Swagger UI
+## Screenshots
+
+### Swagger UI
 
 ![Swagger UI showing the Job Tracker API endpoints](docs/swagger.png)
+
+### Frontend dashboard
+
+![Job Tracker dashboard with application counts and recent applications](docs/frontend-dashboard.png)
+
+### Applications
+
+![Job Tracker application list with filters and statuses](docs/frontend-applications.png)
+
+### Companies
+
+![Job Tracker companies page](docs/frontend-companies.png)
 
 Run the API locally and open <http://127.0.0.1:8000/docs> to try the endpoints.
 
@@ -22,14 +36,16 @@ Run the API locally and open <http://127.0.0.1:8000/docs> to try the endpoints.
 - Filter and paginate application lists
 - View application counts by status and by week
 - Run tests against a separately configured test database
+- Use the Streamlit frontend to manage companies and applications
 
 ## Tech stack
 
 - Python 3.14
 - FastAPI and Pydantic v2
+- Streamlit
 - SQLAlchemy 2.x
 - MySQL with PyMySQL
-- PyJWT and bcrypt
+- Requests, PyJWT, and bcrypt
 - pytest
 
 ## Getting started
@@ -97,6 +113,28 @@ system. Once the server is running:
 - Interactive Swagger UI: <http://127.0.0.1:8000/docs>
 - ReDoc: <http://127.0.0.1:8000/redoc>
 - Health check: <http://127.0.0.1:8000/health>
+
+## Streamlit frontend
+
+Leave the API running, open a second terminal in the project directory, and
+start the frontend:
+
+```powershell
+streamlit run frontend/app.py
+```
+
+The frontend opens at <http://localhost:8501>. By default it connects to the
+API at `http://127.0.0.1:8000`. To use a different API address, set `API_URL`
+before starting Streamlit:
+
+```powershell
+$env:API_URL = "http://127.0.0.1:8000"
+streamlit run frontend/app.py
+```
+
+The frontend includes registration and login, an analytics dashboard, company
+management, and application filtering, creation, editing, and deletion. It
+keeps the JWT in the Streamlit session and sends it only to the API.
 
 ## Running the tests
 
@@ -189,6 +227,5 @@ models, but no HTTP endpoints.
 ## Roadmap
 
 - Add Alembic database migrations
-- Build a Streamlit frontend
 - Add Docker and GitHub Actions CI
 - Deploy the API
